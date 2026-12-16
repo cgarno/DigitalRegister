@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing: CI writes android/key.properties and the keystore from
+// GitHub secrets. Without them the release build uses the debug key
+// (fine for testing, not accepted by Google Play).
+val keyProps = Properties()
+val keyFile = rootProject.file("key.properties")
+if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
 
 android {
     namespace = "com.example.klassenbuch"
@@ -30,13 +39,6 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-
-    // Release signing: CI writes android/key.properties and the keystore from
-    // GitHub secrets. Without them the release build uses the debug key
-    // (fine for testing, not accepted by Google Play).
-    val keyProps = java.util.Properties()
-    val keyFile = rootProject.file("key.properties")
-    if (keyFile.exists()) keyProps.load(keyFile.inputStream())
 
     signingConfigs {
         if (keyFile.exists()) {
