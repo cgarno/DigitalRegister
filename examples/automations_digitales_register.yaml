@@ -1,0 +1,223 @@
+# Beispiel-Automationen für Digitales Register (ab 0.10.0)
+# Einzeln in Einstellungen → Automationen → Neue Automation → ⋮ → „In YAML bearbeiten“ einfügen.
+# Telegram-Ziele (notify.telegram_bot_DEINE_ID_…) und „anna“ in den Entity-IDs durch deine eigenen ersetzen.
+
+# 1) Neue Nachricht -> Telegram, danach als gelesen markieren
+alias: "Schule: Nachricht"
+triggers:
+  - trigger: event
+    event_type: digitales_register_message
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Nachricht aus der Schule ({{ trigger.event.data.child_name }})"
+      message: >-
+        <b>{{ trigger.event.data.subject }}</b>
+
+        Von: {{ trigger.event.data.sender }} · {{ trigger.event.data.time_sent }}
+
+
+        {{ trigger.event.data.text }}
+      parse_mode: html
+  - action: digitales_register.mark_message_read
+    data:
+      config_entry_id: "{{ trigger.event.data.entry_id }}"
+      message_id: "{{ trigger.event.data.message_id }}"
+mode: queued
+max: 10
+---
+# 2) Neue Beobachtung (mit Zahlenbewertung, falls vorhanden)
+alias: "Schule: Beobachtung"
+triggers:
+  - trigger: event
+    event_type: digitales_register_observation
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Neue Beobachtung ({{ trigger.event.data.child_name }})"
+      message: >-
+        <b>{{ trigger.event.data.subject }} · {{ trigger.event.data.type }}</b>
+        {%- if trigger.event.data.rating not in [none, ''] %}
+
+        Bewertung: <b>{{ trigger.event.data.rating }}</b>
+        {%- endif %}
+        {%- for k in trigger.event.data.competences | default([]) %}
+
+        {{ k.name }}: {{ k.rating }}
+        {%- endfor %}
+        {%- if trigger.event.data.note %}
+
+        {{ trigger.event.data.note }}
+        {%- endif %}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# 3) Neue Bewertung (Note oder Punkte bei Kompetenzen, z. B. 5/6)
+alias: "Schule: Bewertung"
+triggers:
+  - trigger: event
+    event_type: digitales_register_grade
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Neue Bewertung ({{ trigger.event.data.child_name }})"
+      message: >-
+        <b>{{ trigger.event.data.subject }}</b>
+        {%- if trigger.event.data.topic %} · {{ trigger.event.data.topic }}{% endif %}
+        {%- if trigger.event.data.actual_value not in [none, ''] %}
+
+        Note: <b>{{ trigger.event.data.actual_value }}</b>
+        {%- endif %}
+        {%- for k in trigger.event.data.competences | default([]) %}
+
+        {{ k.name }}: <b>{{ k.points_text or k.rating }}</b>
+        {%- endfor %}
+        {%- if trigger.event.data.description %}
+
+        {{ trigger.event.data.description }}
+        {%- endif %}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# 4) Neue Hausaufgabe
+alias: "Schule: Hausaufgabe"
+triggers:
+  - trigger: event
+    event_type: digitales_register_homework
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Neue Hausaufgabe ({{ trigger.event.data.child_name }})"
+      message: >-
+        <b>{{ trigger.event.data.subject }}</b>: {{ trigger.event.data.description }}
+
+        Fällig: {{ trigger.event.data.deadline_formatted or trigger.event.data.date }}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# 5) Prüfungserinnerung (Tage vorher in den Optionen einstellbar, Standard 2)
+alias: "Schule: Prüfung steht an"
+triggers:
+  - trigger: event
+    event_type: digitales_register_exam_reminder
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Prüfung ({{ trigger.event.data.child_name }})"
+      message: >-
+        {% set d = trigger.event.data.days_until %}
+        <b>{{ trigger.event.data.subject }}</b> –
+        {{ 'heute' if d == 0 else ('morgen' if d == 1 else 'in ' ~ d ~ ' Tagen') }}
+        ({{ trigger.event.data.deadline_formatted or trigger.event.data.date }})
+
+        {{ trigger.event.data.title }}: {{ trigger.event.data.description }}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# 6) Stundenplanänderung (Vertretung, Ausfall, Raum-/Fachwechsel), nur für heute/morgen
+alias: "Schule: Stundenplanänderung"
+triggers:
+  - trigger: event
+    event_type: digitales_register_schedule_change
+conditions:
+  - condition: template
+    value_template: >-
+      {{ (as_datetime(trigger.event.data.date).date() - now().date()).days <= 1 }}
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Stundenplan ({{ trigger.event.data.child_name }})"
+      message: >-
+        {% set c = trigger.event.data.change %}
+        {% set label = {'cancelled': 'Entfällt', 'substitution': 'Vertretung', 'added': 'Zusätzliche Stunde',
+           'subject_changed': 'Fachwechsel', 'room_changed': 'Raumwechsel'}.get(c, 'Änderung') %}
+        <b>{{ label }}</b>: {{ trigger.event.data.date }}, {{ trigger.event.data.hour }}. Stunde
+        ({{ trigger.event.data.start }}) – {{ trigger.event.data.subject }}
+        {%- if c == 'subject_changed' %} (vorher {{ trigger.event.data.subject_before }}){% endif %}
+        {%- if trigger.event.data.teachers %}
+
+        Lehrperson: {{ trigger.event.data.teachers | join(', ') }}
+        {%- endif %}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# 7) Neue Abwesenheit eingetragen
+alias: "Schule: Abwesenheit"
+triggers:
+  - trigger: event
+    event_type: digitales_register_absence
+actions:
+  - action: telegram_bot.send_message
+    data:
+      entity_id:
+        - notify.telegram_bot_DEINE_ID_1
+        - notify.telegram_bot_DEINE_ID_2
+      title: "Abwesenheit ({{ trigger.event.data.child_name }})"
+      message: >-
+        {{ trigger.event.data.date }}: {{ trigger.event.data.lessons }} Stunde(n),
+        {{ trigger.event.data.minutes }} Minuten – {{ trigger.event.data.status }}
+        {%- if trigger.event.data.note %}
+
+        {{ trigger.event.data.note }}
+        {%- endif %}
+      parse_mode: html
+mode: queued
+max: 10
+---
+# Neu in 0.10: dasselbe ohne Event-Namen, über die Ereignis-Entitäten.
+# Im Automations-Editor: Auslöser „Entität“ → „Neue Bewertung“ des Kindes.
+# Die Daten stehen in trigger.to_state.attributes.
+alias: "Schule: Bewertung (Ereignis-Entität)"
+triggers:
+  - trigger: state
+    entity_id: event.digitales_register_anna_neue_bewertung
+    not_from: unavailable
+actions:
+  - action: notify.notify
+    data:
+      title: "Neue Bewertung"
+      message: >-
+        {{ trigger.to_state.attributes.subject }}:
+        {{ trigger.to_state.attributes.value }}
+mode: queued
+---
+# Neu in 0.10: Stundenplanänderung, nur Ausfälle und Vertretungen.
+alias: "Schule: Ausfall oder Vertretung"
+triggers:
+  - trigger: state
+    entity_id: event.digitales_register_anna_stundenplananderung
+    not_from: unavailable
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.event_type in ['cancelled', 'substitution'] }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        {{ trigger.to_state.attributes.date }}, {{ trigger.to_state.attributes.hour }}. Stunde
+        {{ trigger.to_state.attributes.subject }}:
+        {{ 'entfällt' if trigger.to_state.attributes.event_type == 'cancelled' else 'Vertretung' }}
+mode: queued

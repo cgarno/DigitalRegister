@@ -1,0 +1,83 @@
+# Familien-Übersicht über alle eingerichteten Kinder (Home-Assistant-Paket)
+#
+# Einbinden: in configuration.yaml
+#   homeassistant:
+#     packages:
+#       digitales_register_familie: !include examples/familie_uebersicht.yaml
+# (oder den Inhalt unter "template:" in die eigene Konfiguration kopieren)
+#
+# Die Sensoren finden die Entitäten aller Kinder selbst. Ein weiteres Kind
+# taucht automatisch auf, sobald es eingerichtet ist. Die Muster passen auf
+# deutsche und englische Entitätsnamen.
+
+template:
+  - sensor:
+      - name: "Schule Familie Mitteilungen ungelesen"
+        unique_id: digitales_register_familie_mitteilungen_ungelesen
+        icon: mdi:email-alert-outline
+        state_class: measurement
+        state: >
+          {{ integration_entities('digitales_register')
+             | select('search', '^sensor\..*_(nachrichten_ungelesen|unread_messages)$')
+             | map('states') | map('int', 0) | sum }}
+
+      - name: "Schule Familie unentschuldigte Absenzen"
+        unique_id: digitales_register_familie_unentschuldigt
+        icon: mdi:alert-circle-outline
+        state_class: measurement
+        state: >
+          {{ integration_entities('digitales_register')
+             | select('search', '^sensor\..*_(unentschuldigte_absenzen|unexcused_absences)$')
+             | map('states') | map('int', 0) | sum }}
+
+      - name: "Schule Familie nächste Prüfung"
+        unique_id: digitales_register_familie_naechste_pruefung
+        icon: mdi:calendar-alert
+        device_class: date
+        state: >
+          {% set dates = integration_entities('digitales_register')
+             | select('search', '^sensor\..*_(nachste_prufung_am|next_exam_on)$')
+             | map('states') | reject('in', ['unknown', 'unavailable', 'none']) | sort | list %}
+          {{ dates[0] if dates else none }}
+
+  # Prüfungen aller Kinder in den nächsten 7 Tagen, aus den Prüfungskalendern.
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/30"
+      - trigger: homeassistant
+        event: start
+    action:
+      - action: calendar.get_events
+        target:
+          entity_id: >
+            {{ integration_entities('digitales_register')
+               | select('search', '^calendar\..*_(prufungen|exams)$') | list }}
+        data:
+          duration:
+            days: 7
+        response_variable: kalender
+    sensor:
+      - name: "Schule Familie Prüfungen 7 Tage"
+        unique_id: digitales_register_familie_pruefungen_7_tage
+        icon: mdi:file-document-edit-outline
+        state_class: measurement
+        state: "{{ kalender.values() | map(attribute='events') | map('count') | sum }}"
+        attributes:
+          pruefungen: >
+            {% set ns = namespace(rows=[]) %}
+            {% for cal, res in kalender.items() %}
+              {% for e in res.events %}
+                {% set ns.rows = ns.rows + [{'kind': state_attr(cal, 'friendly_name') | replace('Digitales Register – ', '') | replace(' Prüfungen', '') | replace(' Exams', ''), 'datum': e.start, 'titel': e.summary}] %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.rows | sort(attribute='datum') }}
+
+# Dashboard-Karte (Bearbeiten → Karte hinzufügen → Manuell):
+#
+# type: entities
+# title: Schule – Familie
+# entities:
+#   - sensor.schule_familie_mitteilungen_ungelesen
+#   - sensor.schule_familie_prufungen_7_tage
+#   - sensor.schule_familie_nachste_prufung
+#   - sensor.schule_familie_unentschuldigte_absenzen

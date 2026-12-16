@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+*.zip
+*.tar.gz
+.DS_Store
+# Echte Mitschnitte/Rohdaten aus dem Schulkonto nie einchecken
+captures/
+*.har

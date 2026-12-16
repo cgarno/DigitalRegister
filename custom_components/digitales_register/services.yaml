@@ -1,0 +1,20 @@
+mark_message_read:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: digitales_register
+    message_id:
+      required: true
+      example: "123"
+      selector:
+        text:
+
+refresh:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: digitales_register
