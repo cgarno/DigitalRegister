@@ -1,5 +1,11 @@
 # Changelog – Digitales Register
 
+## 1.0.0 (16.12.2026)
+- Erste Veröffentlichung auf GitHub (https://github.com/cgarno/DigitalRegister), installierbar über HACS
+  als benutzerdefiniertes Repository.
+- Einrichtungsdialog: Das Feld „Schule“ ist nicht mehr vorausgefüllt.
+- Beispiele und API-Doku verwenden nur noch erfundene Beispielwerte.
+
 ## 0.10.1 (11.12.2026)
 - **Schüler-ID automatisch:** Nach dem Login wird die Schüler-ID aus der Fächerseite des Registers gelesen
   (`/v2/student/subjects`, `ng-init='init(12345)'`) und im Einrichtungsdialog vorausgefüllt.
