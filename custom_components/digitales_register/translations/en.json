@@ -11,7 +11,7 @@
           "password": "Password"
         },
         "data_description": {
-          "base_url": "The name in front of .digitalesregister.it, e.g. meineschule. A full address like https://meineschule.digitalesregister.it/v2 works too."
+          "base_url": "The name in front of .digitalesregister.it, e.g. meineschule. A full address like {example_url} works too."
         }
       },
       "child": {

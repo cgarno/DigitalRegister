@@ -53,6 +53,8 @@ from .parsers import child_name_from_profile, normalize_base_url
 
 _LOGGER = logging.getLogger(__name__)
 
+EXAMPLE_URL = "https://meineschule.digitalesregister.it/v2"
+
 
 
 def account_key(base_url: str, username: str) -> str:
@@ -162,7 +164,12 @@ class DigitalesRegisterConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_PASSWORD): _password(),
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"example_url": EXAMPLE_URL},
+        )
 
     async def async_step_child(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Name of the child (pre-filled from the profile) and optional student ID."""

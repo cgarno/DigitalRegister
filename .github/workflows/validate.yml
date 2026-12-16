@@ -22,6 +22,9 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # Beschreibung und Topics sind nur für den HACS-Standardkatalog nötig,
+          # nicht für ein benutzerdefiniertes Repository. Bei Aufnahme dort entfernen.
+          ignore: "description topics"
 
   tests:
     runs-on: ubuntu-latest
