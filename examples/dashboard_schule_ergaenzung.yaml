@@ -1,0 +1,68 @@
+# Ergänzung für dein Dashboard „Schule“ (Sections-Ansicht).
+# „anna“ steht für den Namen des Kindes in der Entity-ID: überall durch den eigenen ersetzen.
+# Als zusätzliche Section unter „sections:“ einfügen. Entity-IDs ggf. anpassen
+# (ältere Installationen können abweichende IDs haben).
+type: grid
+cards:
+  - type: heading
+    heading: Beobachtungen & Noten
+    heading_style: title
+    icon: mdi:star-circle-outline
+  - type: tile
+    entity: sensor.digitales_register_anna_letzte_beobachtung
+    name: Letzte Beobachtung
+    icon: mdi:comment-text-outline
+    grid_options:
+      columns: 6
+  - type: tile
+    entity: sensor.digitales_register_anna_letzte_bewertung
+    name: Letzte Bewertung
+    icon: mdi:star-circle-outline
+    grid_options:
+      columns: 6
+  - type: tile
+    entity: sensor.digitales_register_anna_letzter_eintrag
+    name: Letzter Eintrag
+    icon: mdi:clipboard-text-clock-outline
+    grid_options:
+      columns: 6
+  - type: tile
+    entity: sensor.digitales_register_anna_abwesenheit_prozent
+    name: Abwesenheit
+    icon: mdi:percent-outline
+    grid_options:
+      columns: 6
+  - type: markdown
+    content: >-
+      {% set b = 'sensor.digitales_register_anna_letzte_beobachtung' %}
+      {% set g = 'sensor.digitales_register_anna_letzte_bewertung' %}
+      {% set p = 'sensor.digitales_register_anna_nachste_prufung' %}
+      ### Letzte Beobachtung
+
+      {% if has_value(b) -%}
+      **{{ state_attr(b, 'fach') }}** · {{ state_attr(b, 'art') }}
+      {%- if state_attr(b, 'bewertung') not in [none, ''] %} · Bewertung **{{ state_attr(b, 'bewertung') }}**{% endif %}
+      ({{ state_attr(b, 'datum') }})
+
+      {{ state_attr(b, 'beschreibung') or '' }}
+      {%- else %}Keine Beobachtung.{% endif %}
+
+
+      ### Letzte Bewertung
+
+      {% if has_value(g) -%}
+      **{{ state_attr(g, 'fach') }}**
+      · {{ state_attr(g, 'titel') }}
+      {%- if state_attr(g, 'note') not in [none, ''] %} · Note **{{ state_attr(g, 'note') }}**{% endif %}
+      {%- if state_attr(g, 'punkte_text') %} · Punkte **{{ state_attr(g, 'punkte_text') }}**{% endif %}
+      ({{ state_attr(g, 'datum') }})
+
+      {{ state_attr(g, 'beschreibung') or '' }}
+      {%- else %}Keine Bewertung.{% endif %}
+
+
+      ### Nächste Prüfung
+
+      {% if has_value(p) -%}
+      **{{ state_attr(p, 'fach') }}**: {{ states(p) }} (fällig {{ state_attr(p, 'faellig') }})
+      {%- else %}Keine Prüfung eingetragen.{% endif %}

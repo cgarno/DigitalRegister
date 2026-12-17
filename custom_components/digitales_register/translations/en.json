@@ -1,0 +1,283 @@
+{
+  "title": "Digitales Register",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Digitales Register",
+        "description": "Enter your school and login. For siblings with their own parent login, add another entry afterwards.",
+        "data": {
+          "base_url": "School",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "base_url": "The name in front of .digitalesregister.it, e.g. meineschule. A full address like {example_url} works too."
+        }
+      },
+      "child": {
+        "title": "Child",
+        "description": "Logged in as {username}. What should the child be called in Home Assistant?",
+        "data": {
+          "child_name": "Child's name",
+          "student_id": "Student ID (optional)"
+        },
+        "data_description": {
+          "child_name": "Used for the device and entities.",
+          "student_id": "Detected automatically after login. Needed for grades, observations and averages."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "Login for {username} ({child}) failed. Please enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change login",
+        "description": "Change school, username or password. Entities and history are kept.",
+        "data": {
+          "base_url": "School",
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connection failed. Is the school name correct?",
+      "invalid_auth": "Invalid username or password",
+      "invalid_url": "Please enter the school name (e.g. meineschule) or address",
+      "name_required": "Please enter a name",
+      "invalid_student_id": "The student ID consists of digits only"
+    },
+    "abort": {
+      "already_configured": "This login is already set up",
+      "reauth_successful": "Login updated",
+      "reconfigure_successful": "Login changed"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "child_name": "Child's name",
+          "student_id": "Student ID",
+          "scan_interval": "Polling interval (day)",
+          "night_interval": "Polling interval at night and on days without lessons",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "quiet_without_lessons": "Poll less often on days without lessons",
+          "exam_reminder_days": "Exam reminder (days ahead, -1 = off)"
+        },
+        "data_description": {
+          "quiet_without_lessons": "Weekends and holidays are detected from the timetable.",
+          "student_id": "Digits only. Leave empty if unknown."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Please enter a name",
+      "invalid_student_id": "The student ID consists of digits only"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "messages_unread": {
+        "name": "Unread messages"
+      },
+      "messages_total": {
+        "name": "Messages total"
+      },
+      "notifications_unread": {
+        "name": "Unread notifications"
+      },
+      "absences": {
+        "name": "Absences"
+      },
+      "schedule": {
+        "name": "Timetable"
+      },
+      "last_message": {
+        "name": "Last message"
+      },
+      "last_grade": {
+        "name": "Last grade"
+      },
+      "last_observation": {
+        "name": "Last observation"
+      },
+      "grades_total": {
+        "name": "Grades total"
+      },
+      "semester_average": {
+        "name": "Semester average"
+      },
+      "year_average": {
+        "name": "Year average"
+      },
+      "absences_unexcused": {
+        "name": "Unexcused absences"
+      },
+      "late_arrivals": {
+        "name": "Late arrivals"
+      },
+      "next_homework": {
+        "name": "Next homework"
+      },
+      "next_exam": {
+        "name": "Next exam"
+      },
+      "next_lesson": {
+        "name": "Next lesson"
+      },
+      "lessons_today": {
+        "name": "Lessons today"
+      },
+      "lesson_contents_today": {
+        "name": "Lesson contents today"
+      },
+      "schedule_next_5_days": {
+        "name": "Timetable next 5 days"
+      },
+      "absence_percentage": {
+        "name": "Absence percentage"
+      },
+      "last_entry": {
+        "name": "Last entry"
+      },
+      "next_homework_date": {
+        "name": "Next homework due"
+      },
+      "next_exam_date": {
+        "name": "Next exam on"
+      },
+      "subject_average": {
+        "name": "Average {subject}"
+      }
+    },
+    "calendar": {
+      "school_calendar": {
+        "name": "Timetable (5 days)"
+      },
+      "tasks_calendar": {
+        "name": "Homework & exams"
+      },
+      "exams_calendar": {
+        "name": "Exams"
+      },
+      "absence_calendar": {
+        "name": "Absences"
+      }
+    },
+    "event": {
+      "message_event": {
+        "name": "New message",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          }
+        }
+      },
+      "grade_event": {
+        "name": "New grade",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          }
+        }
+      },
+      "observation_event": {
+        "name": "New observation",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          }
+        }
+      },
+      "homework_event": {
+        "name": "New homework",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          }
+        }
+      },
+      "exam_reminder_event": {
+        "name": "Exam reminder",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "reminder": "Reminder"
+            }
+          }
+        }
+      },
+      "absence_event": {
+        "name": "New absence",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "New"
+            }
+          }
+        }
+      },
+      "schedule_change_event": {
+        "name": "Timetable change",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "cancelled": "Cancelled",
+              "added": "Added",
+              "substitution": "Substitution",
+              "subject_changed": "Subject changed",
+              "room_changed": "Room changed",
+              "changed": "Changed"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "mark_message_read": {
+      "name": "Mark message as read",
+      "description": "Marks a message in Digitales Register as read.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Child",
+          "description": "The child's entry."
+        },
+        "message_id": {
+          "name": "Message ID",
+          "description": "The message ID, e.g. from trigger.event.data.message_id."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh now",
+      "description": "Polls all data now, including all subject details.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Child",
+          "description": "Leave empty for all children."
+        }
+      }
+    }
+  },
+  "issues": {
+    "connection_failed": {
+      "title": "Digitales Register for {child} unreachable",
+      "description": "The last {count} polls failed. Last error: {error}\n\nCheck whether the register's website is reachable in a browser. This notice disappears as soon as a poll succeeds again."
+    }
+  }
+}

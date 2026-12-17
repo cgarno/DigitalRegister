@@ -1,0 +1,283 @@
+{
+  "title": "Digitales Register",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Digitales Register verbinden",
+        "description": "Gib deine Schule und die Zugangsdaten ein. Für Geschwister mit eigenem Eltern-Login danach einfach einen weiteren Eintrag hinzufügen.",
+        "data": {
+          "base_url": "Schule",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "base_url": "Der Name vor .digitalesregister.it, z. B. meineschule. Eine komplette Adresse wie {example_url} geht auch."
+        }
+      },
+      "child": {
+        "title": "Kind",
+        "description": "Angemeldet als {username}. Wie soll das Kind in Home Assistant heißen?",
+        "data": {
+          "child_name": "Name des Kindes",
+          "student_id": "Schüler-ID (optional)"
+        },
+        "data_description": {
+          "child_name": "Wird für Gerät und Entitäten verwendet, z. B. Anna.",
+          "student_id": "Wird nach dem Login automatisch ermittelt. Nötig für Bewertungen, Beobachtungen und Durchschnitte."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu anmelden",
+        "description": "Die Anmeldung für {username} ({child}) ist fehlgeschlagen. Bitte gib das aktuelle Passwort ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Zugangsdaten ändern",
+        "description": "Schule, Benutzername oder Passwort ändern. Entitäten und Verlauf bleiben erhalten.",
+        "data": {
+          "base_url": "Schule",
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Stimmt der Name der Schule?",
+      "invalid_auth": "Benutzername oder Passwort ungültig",
+      "invalid_url": "Bitte den Namen der Schule (z. B. meineschule) oder die Adresse eingeben",
+      "name_required": "Bitte einen Namen eingeben",
+      "invalid_student_id": "Die Schüler-ID besteht nur aus Ziffern"
+    },
+    "abort": {
+      "already_configured": "Dieser Login ist bereits eingerichtet",
+      "reauth_successful": "Anmeldung aktualisiert",
+      "reconfigure_successful": "Zugangsdaten geändert"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "child_name": "Name des Kindes",
+          "student_id": "Schüler-ID",
+          "scan_interval": "Abrufintervall tagsüber",
+          "night_interval": "Abrufintervall nachts und an Tagen ohne Unterricht",
+          "night_start": "Nacht beginnt um",
+          "night_end": "Nacht endet um",
+          "quiet_without_lessons": "An Tagen ohne Unterricht seltener abrufen",
+          "exam_reminder_days": "Prüfungserinnerung (Tage vorher, -1 = aus)"
+        },
+        "data_description": {
+          "quiet_without_lessons": "Wochenende und Ferien werden am Stundenplan erkannt. Mitteilungen kommen dann im Nachtintervall.",
+          "student_id": "Nur Ziffern. Leer lassen, wenn unbekannt."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Bitte einen Namen eingeben",
+      "invalid_student_id": "Die Schüler-ID besteht nur aus Ziffern"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "messages_unread": {
+        "name": "Nachrichten ungelesen"
+      },
+      "messages_total": {
+        "name": "Nachrichten gesamt"
+      },
+      "notifications_unread": {
+        "name": "Benachrichtigungen ungelesen"
+      },
+      "absences": {
+        "name": "Abwesenheiten"
+      },
+      "schedule": {
+        "name": "Stundenplan"
+      },
+      "last_message": {
+        "name": "Letzte Mitteilung"
+      },
+      "last_grade": {
+        "name": "Letzte Bewertung"
+      },
+      "last_observation": {
+        "name": "Letzte Beobachtung"
+      },
+      "grades_total": {
+        "name": "Bewertungen gesamt"
+      },
+      "semester_average": {
+        "name": "Semesterdurchschnitt"
+      },
+      "year_average": {
+        "name": "Jahresdurchschnitt"
+      },
+      "absences_unexcused": {
+        "name": "Unentschuldigte Absenzen"
+      },
+      "late_arrivals": {
+        "name": "Verspätungen"
+      },
+      "next_homework": {
+        "name": "Nächste Hausaufgabe"
+      },
+      "next_exam": {
+        "name": "Nächste Prüfung"
+      },
+      "next_lesson": {
+        "name": "Nächster Unterricht"
+      },
+      "lessons_today": {
+        "name": "Unterricht heute"
+      },
+      "lesson_contents_today": {
+        "name": "Unterrichtsinhalte heute"
+      },
+      "schedule_next_5_days": {
+        "name": "Stundenplan nächste 5 Tage"
+      },
+      "absence_percentage": {
+        "name": "Abwesenheit Prozent"
+      },
+      "last_entry": {
+        "name": "Letzter Eintrag"
+      },
+      "next_homework_date": {
+        "name": "Nächste Hausaufgabe am"
+      },
+      "next_exam_date": {
+        "name": "Nächste Prüfung am"
+      },
+      "subject_average": {
+        "name": "Durchschnitt {subject}"
+      }
+    },
+    "calendar": {
+      "school_calendar": {
+        "name": "Stundenplan (5 Tage)"
+      },
+      "tasks_calendar": {
+        "name": "Aufgaben & Prüfungen"
+      },
+      "exams_calendar": {
+        "name": "Prüfungen"
+      },
+      "absence_calendar": {
+        "name": "Abwesenheiten"
+      }
+    },
+    "event": {
+      "message_event": {
+        "name": "Neue Mitteilung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Neu"
+            }
+          }
+        }
+      },
+      "grade_event": {
+        "name": "Neue Bewertung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Neu"
+            }
+          }
+        }
+      },
+      "observation_event": {
+        "name": "Neue Beobachtung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Neu"
+            }
+          }
+        }
+      },
+      "homework_event": {
+        "name": "Neue Hausaufgabe",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Neu"
+            }
+          }
+        }
+      },
+      "exam_reminder_event": {
+        "name": "Prüfungserinnerung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "reminder": "Erinnerung"
+            }
+          }
+        }
+      },
+      "absence_event": {
+        "name": "Neue Abwesenheit",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new": "Neu"
+            }
+          }
+        }
+      },
+      "schedule_change_event": {
+        "name": "Stundenplanänderung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "cancelled": "Entfällt",
+              "added": "Zusätzliche Stunde",
+              "substitution": "Vertretung",
+              "subject_changed": "Fachwechsel",
+              "room_changed": "Raumwechsel",
+              "changed": "Geändert"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "mark_message_read": {
+      "name": "Nachricht als gelesen markieren",
+      "description": "Markiert eine Mitteilung im Digitalen Register als gelesen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kind",
+          "description": "Der Eintrag des Kindes."
+        },
+        "message_id": {
+          "name": "Nachrichten-ID",
+          "description": "Die ID der Mitteilung, z. B. aus trigger.event.data.message_id."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Jetzt aktualisieren",
+      "description": "Fragt alle Daten sofort ab, inklusive aller Fachdetails.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Kind",
+          "description": "Leer lassen für alle Kinder."
+        }
+      }
+    }
+  },
+  "issues": {
+    "connection_failed": {
+      "title": "Digitales Register für {child} nicht erreichbar",
+      "description": "Die letzten {count} Abrufe sind fehlgeschlagen. Letzter Fehler: {error}\n\nPrüfe, ob die Seite des Registers im Browser erreichbar ist. Der Hinweis verschwindet automatisch, sobald ein Abruf wieder klappt."
+    }
+  }
+}

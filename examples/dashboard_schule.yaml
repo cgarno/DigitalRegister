@@ -1,0 +1,301 @@
+# Dashboard „Schule“ für Digitales Register ab 0.9.2
+# „anna“ steht für den Namen des Kindes in der Entity-ID: überall durch den eigenen ersetzen.
+# Weiteres Kind: Datei kopieren und erneut ersetzen.
+# Einfügen: Dashboard → ✏️ Bearbeiten → ⋮ → Raw-Konfigurationseditor → die bisherige
+# Ansicht „Schule“ (ab "- title: Schule") durch diesen Block ersetzen.
+#
+# Entity-IDs: unten werden die IDs verwendet, die Home Assistant nach einer frischen
+# Einrichtung vergibt (sensor.digitales_register_anna_…). Ältere Installationen können abweichende
+# IDs haben. Prüfe unter Einstellungen → Geräte & Dienste → Entitäten (Suche „digitales_register“)
+# und benenne abweichende IDs um ODER ersetze sie hier mit Suchen/Ersetzen.
+#
+# Verwendete Sensoren:
+#   sensor.digitales_register_anna_unterricht_heute
+#   sensor.digitales_register_anna_nachster_unterricht
+#   sensor.digitales_register_anna_stundenplan_nachste_5_tage
+#   sensor.digitales_register_anna_nachste_hausaufgabe
+#   sensor.digitales_register_anna_nachste_prufung
+#   sensor.digitales_register_anna_letzter_eintrag
+#   sensor.digitales_register_anna_letzte_bewertung
+#   sensor.digitales_register_anna_letzte_beobachtung
+#   sensor.digitales_register_anna_bewertungen_gesamt
+#   sensor.digitales_register_anna_nachrichten_ungelesen
+#   sensor.digitales_register_anna_nachrichten_gesamt
+#   sensor.digitales_register_anna_benachrichtigungen_ungelesen
+#   sensor.digitales_register_anna_letzte_mitteilung
+#   sensor.digitales_register_anna_abwesenheiten
+#   sensor.digitales_register_anna_unentschuldigte_absenzen
+#   sensor.digitales_register_anna_verspatungen
+#   sensor.digitales_register_anna_abwesenheit_prozent
+#   calendar.digitales_register_anna_schule
+#   calendar.digitales_register_anna_aufgaben_prufungen
+- title: Schule
+  type: sections
+  path: schule
+  icon: mdi:school
+  theme: HoneyComb Dark
+  max_columns: 3
+  sections:
+    # ───────────────────────── Heute ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Anna · Heute
+          heading_style: title
+          icon: mdi:school
+        - type: tile
+          entity: sensor.digitales_register_anna_nachster_unterricht
+          name: Nächste Stunde
+          icon: mdi:book-clock-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_unterricht_heute
+          name: Stunden heute
+          icon: mdi:school-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_nachste_hausaufgabe
+          name: Hausaufgabe
+          icon: mdi:notebook-edit-outline
+          grid_options:
+            columns: 12
+        - type: tile
+          entity: sensor.digitales_register_anna_nachste_prufung
+          name: Prüfung
+          icon: mdi:file-document-edit-outline
+          grid_options:
+            columns: 12
+        - type: tile
+          entity: sensor.digitales_register_anna_nachrichten_ungelesen
+          name: Ungelesen
+          icon: mdi:email-alert-outline
+          color: amber
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_abwesenheit_prozent
+          name: Abwesenheit
+          icon: mdi:percent-outline
+          grid_options:
+            columns: 6
+
+    # ───────────────────────── Kalender ─────────────────────────
+    - type: grid
+      column_span: 2
+      cards:
+        - type: heading
+          heading: Stundenplan & Termine
+          heading_style: title
+          icon: mdi:calendar-week
+        - type: calendar
+          title: Kalender
+          initial_view: listWeek
+          entities:
+            - calendar.digitales_register_anna_schule
+            - calendar.digitales_register_anna_aufgaben_prufungen
+          grid_options:
+            columns: 24
+            rows: 8
+
+    # ───────────────────────── Unterricht heute / morgen ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Unterricht
+          heading_style: title
+          icon: mdi:book-open-page-variant
+        - type: markdown
+          content: |-
+            {% set e = 'sensor.digitales_register_anna_stundenplan_nachste_5_tage' %}
+            {% set tage = state_attr(e, 'tage') or {} %}
+            {% set heute = now().strftime('%Y-%m-%d') %}
+            {% set tag = heute if (heute in tage and now().hour < 14) else (tage | list | select('gt', heute) | first | default(heute)) %}
+            {% set wt = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'] %}
+            {% set stunden = tage.get(tag, []) if tage is mapping else [] %}
+            {% if not has_value(e) %}Stundenplan derzeit nicht verfügbar.
+            {% elif stunden %}
+            **{{ 'Heute' if tag == heute else wt[as_datetime(tag).weekday()] ~ ', ' ~ as_timestamp(tag) | timestamp_custom('%d.%m.', true) }} · {{ stunden | length }} Stunden**
+
+            {% for s in stunden %}
+            **{{ s.beginn }}–{{ s.ende }} · {{ s.fach }}**{% if s.vertretung %} · ⚠️ Vertretung{% endif %}
+            <small>{{ s.lehrpersonen | join(', ') if s.lehrpersonen else '–' }}</small>
+            {% if s.inhalt %}
+            > {{ s.inhalt }}
+            {% endif %}
+            {% endfor %}
+            {% else %}Kein Unterricht eingetragen.{% endif %}
+          grid_options:
+            columns: 24
+
+    # ───────────────────────── Aufgaben & Prüfungen ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Aufgaben & Prüfungen
+          heading_style: title
+          icon: mdi:notebook-check-outline
+        - type: markdown
+          content: |-
+            {% set hw = 'sensor.digitales_register_anna_nachste_hausaufgabe' %}
+            {% set ex = 'sensor.digitales_register_anna_nachste_prufung' %}
+            {% macro zeile(e, titel) -%}
+            {% if has_value(e) -%}
+            {% set f = state_attr(e, 'faellig') %}
+            {% set tage = ((as_timestamp(f) - as_timestamp(today_at())) / 86400) | round(0, 'floor') | int if f else none %}
+            **{{ titel }} · {{ state_attr(e, 'fach') }}**{% if tage is not none %} · {{ 'heute' if tage == 0 else ('morgen' if tage == 1 else 'in ' ~ tage ~ ' Tagen') }}{% endif %}
+
+            {{ state_attr(e, 'beschreibung') or states(e) }}
+            {%- if f %}
+            <small>fällig {{ ['Mo','Di','Mi','Do','Fr','Sa','So'][as_datetime(f).weekday()] }}, {{ as_timestamp(f) | timestamp_custom('%d.%m. %H:%M', true) }}</small>
+            {%- endif %}
+            {%- else -%}
+            **{{ titel }}:** nichts eingetragen
+            {%- endif %}
+            {%- endmacro %}
+            {{ zeile(hw, '📘 Hausaufgabe') }}
+
+            ---
+
+            {{ zeile(ex, '📝 Prüfung') }}
+          grid_options:
+            columns: 24
+
+    # ───────────────────────── Bewertungen & Rückmeldungen ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Bewertungen & Rückmeldungen
+          heading_style: title
+          icon: mdi:star-outline
+        - type: tile
+          entity: sensor.digitales_register_anna_letzter_eintrag
+          name: Letzter Eintrag
+          icon: mdi:clipboard-text-clock-outline
+          grid_options:
+            columns: 12
+        - type: tile
+          entity: sensor.digitales_register_anna_bewertungen_gesamt
+          name: Bewertungen
+          icon: mdi:counter
+          grid_options:
+            columns: 12
+        - type: markdown
+          content: |-
+            {% set g = 'sensor.digitales_register_anna_letzte_bewertung' %}
+            {% set b = 'sensor.digitales_register_anna_letzte_beobachtung' %}
+            {% macro punkte(p, max=6) -%}
+            {%- if p is not none -%}{{ '●' * (p | int) }}{{ '○' * (max - (p | int)) }} {{ p | int }}/{{ max }}{%- endif -%}
+            {%- endmacro %}
+            ### ⭐ Letzte Bewertung
+            {% if has_value(g) -%}
+            **{{ state_attr(g, 'fach') }} · {{ state_attr(g, 'titel') }}** <small>{{ state_attr(g, 'datum') }}</small>
+            {% if state_attr(g, 'note') not in [none, ''] %}
+            Note: **{{ state_attr(g, 'note') }}**
+            {% endif %}
+            {% for k in state_attr(g, 'kompetenzen') or [] %}
+            {{ punkte(k.points) }} · <small>{{ k.name }}</small>
+            {% endfor %}
+            {% if state_attr(g, 'beschreibung') %}
+            > {{ state_attr(g, 'beschreibung') }}
+            {% endif %}
+            {%- else %}Keine Bewertung vorhanden.{% endif %}
+
+            ---
+
+            ### 💬 Letzte Beobachtung
+            {% if has_value(b) -%}
+            **{{ state_attr(b, 'fach') }} · {{ state_attr(b, 'art') }}** <small>{{ state_attr(b, 'datum') }}</small>
+            {% if state_attr(b, 'beschreibung') %}
+            > {{ state_attr(b, 'beschreibung') }}
+            {% endif %}
+            {%- else %}Keine Beobachtung vorhanden.{% endif %}
+          grid_options:
+            columns: 24
+
+    # ───────────────────────── Mitteilungen ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Mitteilungen
+          heading_style: title
+          icon: mdi:message-alert-outline
+        - type: tile
+          entity: sensor.digitales_register_anna_nachrichten_ungelesen
+          name: Ungelesen
+          icon: mdi:email-alert-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_nachrichten_gesamt
+          name: Gesamt
+          icon: mdi:email-multiple-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_benachrichtigungen_ungelesen
+          name: Benachrichtigungen
+          icon: mdi:bell-outline
+          grid_options:
+            columns: 12
+        - type: markdown
+          content: |-
+            {% set m = 'sensor.digitales_register_anna_letzte_mitteilung' %}
+            {% set n = (state_attr(m, 'nachrichten') or [none])[0] %}
+            ### ✉️ Letzte Mitteilung
+            {% if n -%}
+            **{{ n.betreff or 'Mitteilung' }}**
+            <small>{{ n.absender or '–' }} · {{ as_timestamp(n.datum) | timestamp_custom('%d.%m.%Y %H:%M', true) if n.datum else '' }}</small>
+
+            {{ n.text }}
+            {%- else %}Keine Mitteilung vorhanden.{% endif %}
+          grid_options:
+            columns: 24
+
+    # ───────────────────────── Abwesenheiten ─────────────────────────
+    - type: grid
+      cards:
+        - type: heading
+          heading: Abwesenheiten
+          heading_style: title
+          icon: mdi:account-off-outline
+        - type: tile
+          entity: sensor.digitales_register_anna_abwesenheiten
+          name: Stunden
+          icon: mdi:account-clock-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_abwesenheit_prozent
+          name: Anteil
+          icon: mdi:percent-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_unentschuldigte_absenzen
+          name: Unentschuldigt
+          icon: mdi:alert-circle-outline
+          grid_options:
+            columns: 6
+        - type: tile
+          entity: sensor.digitales_register_anna_verspatungen
+          name: Verspätungen
+          icon: mdi:clock-alert-outline
+          grid_options:
+            columns: 6
+        - type: markdown
+          content: |-
+            {% set a = 'sensor.digitales_register_anna_abwesenheiten' %}
+            {% set tage = state_attr(a, 'tage') or [] %}
+            {% if state_attr(a, 'vorgemerkt') %}**Vorgemerkt:** {{ state_attr(a, 'vorgemerkt') }}
+
+            {% endif %}
+            {% for t in tage[:6] -%}
+            {{ '✅' if t.status == 'entschuldigt' else '⚠️' }} **{{ ['Mo','Di','Mi','Do','Fr','Sa','So'][as_datetime(t.datum).weekday()] }}, {{ as_timestamp(t.datum) | timestamp_custom('%d.%m.', true) }}** · {{ t.stunden }} Std. ({{ t.minuten }} min) · {{ t.status }}{% if t.bemerkung %} · <small>{{ t.bemerkung }}</small>{% endif %}
+
+            {% else -%}
+            Keine Abwesenheiten.
+            {%- endfor %}
+          grid_options:
+            columns: 24
