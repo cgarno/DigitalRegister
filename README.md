@@ -14,9 +14,9 @@ and fires events for new entries, so you can build automations and notifications
 | `custom_components/digitales_register/` | Home Assistant integration (HACS compatible) |
 | `tests/` | Integration tests (`pytest`) |
 | `examples/` | Example automations and dashboards |
-| `docs/API_DIGITALES_REGISTER.md` | Reverse-engineered API notes (German; all sample values are made up) |
-| `app/` | Flutter app "Klassenbuch" for Android and iOS, see [app/README.md](app/README.md) (German) |
-| `CHANGELOG.md` | Integration changelog (German) |
+| `docs/API_DIGITALES_REGISTER.md` | Reverse-engineered API notes (all sample values are made up) |
+| `app/` | Flutter app "Klassenbuch" for Android and iOS, see [app/README.md](app/README.md) |
+| `CHANGELOG.md` | Integration changelog |
 
 The integration lives at the repository root because HACS expects `custom_components/` there.
 

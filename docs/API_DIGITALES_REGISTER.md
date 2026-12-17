@@ -1,33 +1,33 @@
-# Digitales Register – ermittelte API-Endpunkte
+# Digitales Register – reverse-engineered API endpoints
 
-Stand: 20.11.2026 (ergänzt um DevTools-Mitschnitte vom 20.11.2026)  
+Status: 2026-11-20 (extended with DevTools captures from 2026-11-20)  
 Basis-URL: `https://<schule>.digitalesregister.it/v2`
 
-> Alle Beispielwerte (IDs, Namen, Texte, Zahlen) sind erfunden bzw. ersetzt. Nur die Struktur stammt aus echten Antworten.
+> All sample values (IDs, names, texts, numbers) are made up or replaced. Only the structure comes from real responses. Text values are German because the register answers in German.
 
-> Diese Dokumentation enthält nur Endpunkte und Datenstrukturen, die im Browser-Netzwerkverkehr oder in der Home-Assistant-Integration ermittelt wurden. Nicht beobachtete Felder/Antworten werden nicht erfunden.
+> This document only contains endpoints and data structures observed in browser network traffic or used by the Home Assistant integration. Fields or responses that were not observed are not invented.
 
-## Allgemeines
+## General
 
-Die Webanwendung arbeitet überwiegend mit JSON und einer authentifizierten Session (Cookie). Die Home-Assistant-Integration meldet sich über `/api/auth/login` an und verwendet anschließend das Session-Cookie für weitere Requests.
+The web application mostly works with JSON and an authenticated session (cookie). The Home Assistant integration logs in via `/api/auth/login` and then uses the session cookie for further requests.
 
 ---
 
 ## 1. Login
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/auth/login`
 
 ### Payload
 
 ```json
 {
-  "username": "<Benutzername>",
-  "password": "<Passwort>"
+  "username": "<username>",
+  "password": "<password>"
 }
 ```
 
-### Bekannte Response-Struktur
+### Known response structure
 
 ```json
 {
@@ -35,16 +35,16 @@ Die Webanwendung arbeitet überwiegend mit JSON und einer authentifizierten Sess
 }
 ```
 
-Bei Fehlern kann ein Feld `error` vorhanden sein. Zusätzlich wird bei erfolgreicher Anmeldung ein Session-Cookie gesetzt.
+On errors a field `error` may be present. On successful login a session cookie is set as well.
 
 ---
 
 ## 2. Dashboard
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/student/dashboard/dashboard`
 
-### Payload der Integration
+### Payload used by the integration
 
 ```json
 {
@@ -52,7 +52,7 @@ Bei Fehlern kann ein Feld `error` vorhanden sein. Zusätzlich wird bei erfolgrei
 }
 ```
 
-### Response-Struktur
+### Response structure
 
 ```json
 [
@@ -63,9 +63,9 @@ Bei Fehlern kann ein Feld `error` vorhanden sein. Zusätzlich wird bei erfolgrei
 ]
 ```
 
-Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
+The dashboard contains grades and homework, among other things.
 
-### Beispiel: Bewertung
+### Example: grade
 
 ```json
 {
@@ -86,9 +86,9 @@ Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
 }
 ```
 
-**Wichtig:** `grade` kann `null` sein. Der eigentliche beschreibende Bewertungstext kann dann in der Notification unter `subTitle` stehen.
+**Important:** `grade` can be `null`. The actual descriptive text of the grade may then be in the notification under `subTitle`.
 
-### Beispiel: Hausaufgabe
+### Example: homework
 
 ```json
 {
@@ -134,23 +134,23 @@ Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
 }
 ```
 
-### Für Home Assistant relevante Felder bei Hausaufgaben
+### Homework fields relevant for Home Assistant
 
-- `id`: stabile ID der Hausaufgabe
-- `title`: normalerweise `Hausaufgabe`
-- `subtitle`: Aufgabenbeschreibung
-- `label`: Fach/Kürzel
-- `deadline`: maschinenlesbarer Abgabetermin
-- `deadlineFormatted`: formatierter Abgabetermin
-- `checked`: Erledigt-/Bestätigt-Status der Dashboardkarte
-- `homework`: Kennzeichen; beobachtet wurde `1`
-- `gradeGroupSubmissions`: Anhänge/Abgaben
+- `id`: stable ID of the homework
+- `title`: usually `Hausaufgabe`
+- `subtitle`: task description
+- `label`: subject/abbreviation
+- `deadline`: machine-readable due date
+- `deadlineFormatted`: formatted due date
+- `checked`: done/confirmed state of the dashboard card
+- `homework`: flag; `1` was observed
+- `gradeGroupSubmissions`: attachments/submissions
 
 ---
 
-## 3. Ungelesene Notifications
+## 3. Unread notifications
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/notification/unread`
 
 ### Payload
@@ -159,7 +159,7 @@ Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
 {}
 ```
 
-### Beispielresponse: Bewertung
+### Sample response: grade
 
 ```json
 {
@@ -187,7 +187,7 @@ Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
 }
 ```
 
-### Beispielresponse: Beobachtung
+### Sample response: observation
 
 ```json
 {
@@ -210,33 +210,33 @@ Das Dashboard enthält u. a. Bewertungen und Hausaufgaben.
 }
 ```
 
-### Verknüpfung mit Dashboard
+### Link to the dashboard
 
-Bei einer Bewertung verweist:
+For a grade:
 
 ```text
 notification.objectId = dashboard.items[].id
 ```
 
-Im beobachteten Beispiel:
+In the observed example:
 
 ```text
 1001 (Notification)
   objectId = 2001
         ↓
-Dashboard-Bewertung
+Dashboard grade
   id = 2001
 ```
 
-Dadurch können Fach/Thema aus dem Dashboard und Beschreibung aus der Notification kombiniert werden.
+This allows combining subject/topic from the dashboard with the description from the notification.
 
 ---
 
-## 4. Notification als gelesen markieren
+## 4. Mark a notification as read
 
-**Methode:** `POST`
+**Method:** `POST`
 
-### Beobachteter Payload
+### Observed payload
 
 ```json
 {
@@ -246,19 +246,19 @@ Dadurch können Fach/Thema aus dem Dashboard und Beschreibung aus der Notificati
 
 ### Endpoint
 
-Der konkrete Request-URL wurde im bisher übermittelten Netzwerk-Ausschnitt **nicht mitgeliefert**. Daher wird hier bewusst kein Endpoint geraten.
+The request URL was **not included** in the network capture so far, so no endpoint is guessed here.
 
 ### Response
 
-HTTP `200 OK` wurde beobachtet. Der Response-Body wurde bisher nicht übermittelt.
+HTTP `200 OK` was observed. The response body has not been captured yet.
 
-> Sobald der konkrete Request-URL aus DevTools vorliegt, kann der Endpoint in die Integration aufgenommen und als Home-Assistant-Service bereitgestellt werden.
+> Once the request URL is known from DevTools, the endpoint can be added to the integration and exposed as a Home Assistant service.
 
 ---
 
-## 5. Alle Fächer eines Schülers
+## 5. All subjects of a student
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/student/all_subjects`
 
 ### Payload
@@ -269,7 +269,7 @@ HTTP `200 OK` wurde beobachtet. Der Response-Body wurde bisher nicht übermittel
 }
 ```
 
-### Response-Struktur
+### Response structure
 
 ```json
 {
@@ -305,13 +305,13 @@ HTTP `200 OK` wurde beobachtet. Der Response-Body wurde bisher nicht übermittel
 }
 ```
 
-Die Integration verwendet insbesondere `countObservations`, `countCompetences`, `countDescriptions` und `grades`, um zu entscheiden, für welche Fächer `subject_detail` abgefragt wird.
+The integration mainly uses `countObservations`, `countCompetences`, `countDescriptions` and `grades` to decide for which subjects `subject_detail` is requested.
 
 ---
 
-## 6. Fachdetails
+## 6. Subject details
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/student/subject_detail`
 
 ### Payload
@@ -323,7 +323,7 @@ Die Integration verwendet insbesondere `countObservations`, `countCompetences`, 
 }
 ```
 
-### Beispielresponse
+### Sample response
 
 ```json
 {
@@ -358,9 +358,9 @@ Die Integration verwendet insbesondere `countObservations`, `countCompetences`, 
 
 ---
 
-## 6a. Bewertungen mit Kompetenzpunkten (beobachtet 20.11.2026)
+## 6a. Grades with competence points (observed 2026-11-20)
 
-In der Fachansicht erscheinen „Punkte“ (z. B. 5 von 6 Kreisen). Das sind **Bewertungen** mit `grade: null`:
+The subject view shows "points" (e.g. 5 of 6 circles). These are **grades** with `grade: null`:
 
 ```json
 {
@@ -374,19 +374,19 @@ In der Fachansicht erscheinen „Punkte“ (z. B. 5 von 6 Kreisen). Das sind **B
 }
 ```
 
-`subject_detail.absences[]` enthält zusätzlich `hour`, `lessonDurationMinutes`, `justified`, `note`, `date`.
+`subject_detail.absences[]` also contains `hour`, `lessonDurationMinutes`, `justified`, `note`, `date`.
 
-## 6b. Einzelne Bewertung
+## 6b. Single grade
 
-**Methode:** `POST` · **Endpoint:** `/api/student/entry/getGrade` · **Payload:** `{"gradeId": 4001}`
+**Method:** `POST` · **Endpoint:** `/api/student/entry/getGrade` · **Payload:** `{"gradeId": 4001}`
 
-Antwort wie `subject_detail.grades[]`, zusätzlich `cancelledDescription`, `category`, `visibleAt`,
-`visibleAtFormatted`, `unublishedGrade` (sic), `readOnly`, `isClassHasNoGrades` und `competences[].number`.
-`notification.objectId` (Typ `grade`) = `gradeId`.
+Response like `subject_detail.grades[]`, plus `cancelledDescription`, `category`, `visibleAt`,
+`visibleAtFormatted`, `unublishedGrade` (sic), `readOnly`, `isClassHasNoGrades` and `competences[].number`.
+`notification.objectId` (type `grade`) = `gradeId`.
 
-## 7. Einzelne Beobachtung
+## 7. Single observation
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/student/entry/getObservation`
 
 ### Payload
@@ -399,13 +399,13 @@ Antwort wie `subject_detail.grades[]`, zusätzlich `cancelledDescription`, `cate
 
 ### Response
 
-Die Integration erwartet ein JSON-Objekt. Ein vollständiger Browser-Response wurde bisher nicht separat dokumentiert.
+The integration expects a JSON object. A complete browser response has not been documented separately yet.
 
 ---
 
-## 8. Kalender des Schülers
+## 8. Student calendar
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/calendar/student`
 
 ### Payload
@@ -418,7 +418,7 @@ Die Integration erwartet ein JSON-Objekt. Ein vollständiger Browser-Response wu
 
 ### Response
 
-Verschachteltes JSON-Objekt. Die Integration sucht rekursiv nach Elementen mit:
+Nested JSON object. The integration searches recursively for elements with:
 
 ```json
 {
@@ -429,9 +429,9 @@ Verschachteltes JSON-Objekt. Die Integration sucht rekursiv nach Elementen mit:
 
 ---
 
-## 9. Fehlzeiten aus dem Dashboard
+## 9. Absences from the dashboard
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/student/dashboard/absences`
 
 ### Payload
@@ -440,7 +440,7 @@ Verschachteltes JSON-Objekt. Die Integration sucht rekursiv nach Elementen mit:
 {}
 ```
 
-### Response (beobachtet 20.11.2026)
+### Response (observed 2026-11-20)
 
 ```json
 {
@@ -464,30 +464,30 @@ Verschachteltes JSON-Objekt. Die Integration sucht rekursiv nach Elementen mit:
 }
 ```
 
-- `absences[]` = ein Eintrag pro Tag, `group[]` = einzelne Stunden.
-- `justified: 2` = entschuldigt (alle Einträge 2 und `statistics.justified == counter`). Bedeutung von 1/3 offen.
-- `futureAbsences` = vorgemerkte Abwesenheiten (vermutlich Ziel einer Krankmeldung, Endpoint zum Anlegen noch offen).
+- `absences[]` = one entry per day, `group[]` = individual lessons.
+- `justified: 2` = excused (all entries 2 and `statistics.justified == counter`). Meaning of 1/3 unknown.
+- `futureAbsences` = planned absences (probably the target of a sick note; endpoint for creating one still unknown).
 
 ---
 
-## 10. Unterricht / Lessons
+## 10. Lessons
 
-**Methode:** `GET`  
+**Method:** `GET`  
 **Endpoint:** `/api/lesson/student`
 
 ### Payload
 
-Kein JSON-Payload.
+No JSON payload.
 
 ### Response
 
-JSON-Array. Ein vollständiger Browser-Response wurde bisher nicht separat dokumentiert.
+JSON array. A complete browser response has not been documented separately yet.
 
 ---
 
-## 11. Nachrichten
+## 11. Messages
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/message/getMyMessages`
 
 ### Payload
@@ -498,13 +498,13 @@ JSON-Array. Ein vollständiger Browser-Response wurde bisher nicht separat dokum
 
 ### Response
 
-JSON-Array. Die Integration verarbeitet u. a. ungelesene eingehende Nachrichten und Quill-Inhalte.
+JSON array. The integration processes unread incoming messages and Quill content, among other things.
 
 ---
 
-## 12. Nachricht als gelesen markieren
+## 12. Mark a message as read
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/message/markAsRead`
 
 ### Payload
@@ -515,7 +515,7 @@ JSON-Array. Die Integration verarbeitet u. a. ungelesene eingehende Nachrichten 
 }
 ```
 
-### Response (beobachtet)
+### Response (observed)
 
 ```json
 {"success": true, "timeReadTimeStamp": "2026-11-20 09:19:32"}
@@ -523,9 +523,9 @@ JSON-Array. Die Integration verarbeitet u. a. ungelesene eingehende Nachrichten 
 
 ---
 
-## 13. Session verlängern
+## 13. Extend session
 
-**Methode:** `POST`  
+**Method:** `POST`  
 **Endpoint:** `/api/auth/extendSession`
 
 ### Payload
@@ -536,7 +536,7 @@ JSON-Array. Die Integration verarbeitet u. a. ungelesene eingehende Nachrichten 
 }
 ```
 
-`lastAction` ist ein Integer. Response (beobachtet):
+`lastAction` is an integer. Response (observed):
 
 ```json
 {"forceLogout": false, "newExpiration": 1795164572, "serverTime": 1795162889, "noSession": false}
@@ -544,41 +544,41 @@ JSON-Array. Die Integration verarbeitet u. a. ungelesene eingehende Nachrichten 
 
 ---
 
-## 14. Einzelne Stunde
+## 14. Single lesson
 
-**Methode:** `POST`
+**Method:** `POST`
 **Endpoint:** `/api/lesson/get`
 
-Liefert dasselbe Lesson-Objekt wie der Kalender (u. a. `lessonContents`, `homeworkExams`, `teachers`,
-`rooms`, `isSubstitute`) plus Typlisten (`gradeTypesAllSorted`, `availableGradeGroupTypes`, …).
-Die Integration nutzt dafür weiterhin den Kalender.
+Returns the same lesson object as the calendar (including `lessonContents`, `homeworkExams`, `teachers`,
+`rooms`, `isSubstitute`) plus type lists (`gradeTypesAllSorted`, `availableGradeGroupTypes`, …).
+The integration still uses the calendar for this.
 
-## 15. Profil
+## 15. Profile
 
-**Methode:** `POST`
+**Method:** `POST`
 **Endpoint:** `/api/profile/get`
 
-Felder (Werte bewusst weggelassen): `username`, `role` (Eltern: 8), `roleName` ("Eltern"),
-`name` ("Eltern-Account <n> <Nachname> <Vorname Kind>"), `email`, `twoFactor {enabled, two_factor, qr_code}`,
+Fields (values deliberately omitted): `username`, `role` (parents: 8), `roleName` ("Eltern"),
+`name` ("Eltern-Account <n> <last name> <child's first name>"), `email`, `twoFactor {enabled, two_factor, qr_code}`,
 `picture`, `notificationsEnabled`, `notificationsSubstitutionsEnabled`, `language`, `codiceFiscale`, `isSpidCieLogin`.
 
-Hinweis: Eltern haben offenbar **einen Login pro Kind** („Eltern-Account 1 …“). Keine Kinderliste im Profil.
-Sensible Felder (`twoFactor`, `codiceFiscale`, `email`) nie speichern oder loggen.
+Note: parents apparently have **one login per child** ("Eltern-Account 1 …"). No list of children in the profile.
+Never store or log sensitive fields (`twoFactor`, `codiceFiscale`, `email`).
 
-## Kalender (Ergänzung)
+## Calendar (addendum)
 
-Struktur: `{ "YYYY-MM-DD": { "1": { "<Stunde>": {"isLesson": 1, "lesson": {...}, "hour": n, "linkedHoursCount": 0} } } }`.
-Zukünftige Stunden haben `lesson.id: null`, aber eine `ttcid`. Ein Feld für Ausfall wurde nicht beobachtet.
+Structure: `{ "YYYY-MM-DD": { "1": { "<Stunde>": {"isLesson": 1, "lesson": {...}, "hour": n, "linkedHoursCount": 0} } } }`.
+Future lessons have `lesson.id: null` but a `ttcid`. No field for cancellations was observed.
 
-# Home-Assistant-Events der Integration
+# Home Assistant events of the integration
 
-## Neue Bewertung
+## New grade
 
 ```text
 digitales_register_grade
 ```
 
-Wichtige Event-Felder:
+Important event fields:
 
 ```yaml
 subject: ITA
@@ -592,13 +592,13 @@ grade_id: 2001
 notification_id: 1001
 ```
 
-## Neue Beobachtung
+## New observation
 
 ```text
 digitales_register_observation
 ```
 
-Wichtige Event-Felder:
+Important event fields:
 
 ```yaml
 subject: MUS
@@ -608,13 +608,13 @@ observation_id: 123
 notification_id: 5512
 ```
 
-## Neue Hausaufgabe (ab Integration 0.5.0)
+## New homework (from integration 0.5.0)
 
 ```text
 digitales_register_homework
 ```
 
-Beispiel:
+Example:
 
 ```yaml
 homework_id: 127
@@ -630,34 +630,34 @@ done: null
 submission_allowed: 0
 ```
 
-Zusätzlich enthält `submissions` vereinfachte Angaben zu vorhandenen Anhängen/Abgaben und `raw` den vollständigen Dashboard-Datensatz.
+In addition, `submissions` contains simplified details of existing attachments/submissions and `raw` the complete dashboard record.
 
-### Erkennung neuer Hausaufgaben
+### Detecting new homework
 
-Die Integration verwendet primär `dashboard.items[].id` als stabilen Schlüssel. Beim ersten Start von Version 0.5.0 werden bereits vorhandene Hausaufgaben als Ausgangsbestand gespeichert. Erst danach neu auftauchende IDs erzeugen `digitales_register_homework`.
-
----
-
-# Schüler-ID (bestätigt 11.12.2026)
-
-`GET /v2/student/subjects` (HTML-Vorlage der Fächeransicht, angemeldet) enthält `ng-init='init(12345)'`.
-Die Zahl ist die Schüler-ID für `/api/student/all_subjects` und `subject_detail`. Sie kommt sonst in keiner
-JSON-Antwort vor dem Fächeraufruf vor. `userId` in `gradeGroupSubmissions` (z. B. `23456`) ist eine andere Zahl.
+The integration primarily uses `dashboard.items[].id` as a stable key. On the first start of version 0.5.0 existing homework is stored as the baseline. Only IDs that appear after that fire `digitales_register_homework`.
 
 ---
 
-# Mehrere Kinder (Stand 0.10)
+# Student ID (confirmed 2026-12-11)
 
-Eltern haben im Register einen eigenen Login pro Kind (`/api/profile/get` → `name`:
-„Eltern-Account 1 <Nachname> <Vorname>“). Die Integration legt deshalb einen Eintrag pro Login an.
-`/api/main/getConfig` und `/api/main/setChild` wurden nie beobachtet und werden seit 0.10 nicht mehr verwendet.
+`GET /v2/student/subjects` (HTML template of the subjects view, logged in) contains `ng-init='init(12345)'`.
+The number is the student ID for `/api/student/all_subjects` and `subject_detail`. It appears in no other
+JSON response before the subjects call. `userId` in `gradeGroupSubmissions` (e.g. `23456`) is a different number.
 
 ---
 
-# Noch offen / sinnvoll als nächstes zu erfassen
+# Several children (as of 0.10)
 
-1. Exakter URL des POST-Requests zum Markieren einer **Notification** als gelesen (`{"id": 1001}`) und Response.
-2. Krankmeldung / Abwesenheit vormerken (Anlegen eines `futureAbsences`-Eintrags): URL, Payload, Response.
-3. Nachricht schreiben: Empfängerliste/-suche, Absenden, ggf. Anhang-Upload.
-5. Optional: Download-Endpoint für Dateien aus `gradeGroupSubmissions`.
-6. Optional: Notification-Typ für neue Hausaufgaben, falls das Register zusätzlich zum Dashboard auch eine entsprechende Notification erzeugt.
+Parents have a separate login per child in the register (`/api/profile/get` → `name`:
+"Eltern-Account 1 <last name> <first name>"). The integration therefore creates one entry per login.
+`/api/main/getConfig` and `/api/main/setChild` were never observed and are no longer used since 0.10.
+
+---
+
+# Still open / worth capturing next
+
+1. Exact URL of the POST request that marks a **notification** as read (`{"id": 1001}`) and its response.
+2. Sick note / planned absence (creating a `futureAbsences` entry): URL, payload, response.
+3. Writing a message: recipient list/search, sending, possibly attachment upload.
+4. Optional: download endpoint for files from `gradeGroupSubmissions`.
+5. Optional: notification type for new homework, in case the register also creates a notification in addition to the dashboard entry.

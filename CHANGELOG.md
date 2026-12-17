@@ -1,189 +1,188 @@
 # Changelog – Digitales Register
 
-## 1.0.0 (16.12.2026)
-- Erste Veröffentlichung auf GitHub (https://github.com/cgarno/DigitalRegister), installierbar über HACS
-  als benutzerdefiniertes Repository.
-- Einrichtungsdialog: Das Feld „Schule“ ist nicht mehr vorausgefüllt.
-- Beispiele und API-Doku verwenden nur noch erfundene Beispielwerte.
+## 1.0.0 (2026-12-16)
+- First release on GitHub (https://github.com/cgarno/DigitalRegister), installable through HACS
+  as a custom repository.
+- Setup dialog: the "School" field is no longer pre-filled.
+- Examples and API notes only use made-up sample values.
 
-## 0.10.1 (11.12.2026)
-- **Schüler-ID automatisch:** Nach dem Login wird die Schüler-ID aus der Fächerseite des Registers gelesen
-  (`/v2/student/subjects`, `ng-init='init(12345)'`) und im Einrichtungsdialog vorausgefüllt.
-- Bestehende Einträge ohne Schüler-ID ergänzen sie beim nächsten Start selbst. Danach erscheinen
-  Bewertungen, Beobachtungen und Durchschnitte ohne weiteres Zutun.
+## 0.10.1 (2026-12-11)
+- **Automatic student ID:** after login the student ID is read from the register's subjects page
+  (`/v2/student/subjects`, `ng-init='init(12345)'`) and pre-filled in the setup dialog.
+- Existing entries without a student ID add it on their own at the next start. Grades, observations
+  and averages then appear without any further action.
 
-## 0.10.0 (07.12.2026)
+## 0.10.0 (2026-12-07)
 
-**Bitte vor dem Update lesen:** Home Assistant 2025.1 oder neuer ist nötig. Bestehende Einträge werden
-automatisch übernommen, Entitäts-IDs, Verlauf und Automationen bleiben erhalten.
+**Please read before updating:** Home Assistant 2025.1 or newer is required. Existing entries are
+migrated automatically; entity IDs, history and automations are kept.
 
-### Einrichtung
-- Bei „Schule“ reicht jetzt der Kurzname, z. B. `meineschule`. Adressen mit oder ohne `/v2`, mit `http`,
-  `#student/...` oder `/login` am Ende werden automatisch richtig gestellt.
-- Neuer, kürzerer Ablauf: Login → Name des Kindes (aus dem Elternprofil vorgeschlagen) und optionale Schüler-ID.
-  Die Schüler-ID wird auf Ziffern geprüft.
-- Neu: **Neu konfigurieren** (⋮ am Eintrag) ändert Schule, Benutzername oder Passwort, ohne neu einzurichten.
-- Passwortfelder werden verdeckt angezeigt.
+### Setup
+- For "School" the short name is now enough, e.g. `meineschule`. Addresses with or without `/v2`, with `http`,
+  `#student/...` or `/login` at the end are corrected automatically.
+- New, shorter flow: login → child's name (suggested from the parent profile) and optional student ID.
+  The student ID is checked for digits.
+- New: **Reconfigure** (⋮ on the entry) changes school, username or password without setting up again.
+- Password fields are masked.
 
-### Mehrere Kinder
-- Ein Eintrag pro Eltern-Login. Das passt dazu, wie das Register Elternkonten führt (ein Login pro Kind).
-  Ein weiteres Kind wird mit „Eintrag hinzufügen“ angelegt.
-- Entfernt: Kindwechsel über `/api/main/setChild`, Kindersuche über `/api/main/getConfig` (beide nie bestätigt),
-  die Optionen „Vor jedem Abruf auf dieses Kind wechseln“ und „Nachrichten-Events für dieses Konto auslösen“
-  sowie die gemeinsame Sperre pro Konto. Jeder Eintrag meldet seine eigenen Mitteilungen.
-- Ein Login kann nicht mehr doppelt eingerichtet werden.
-- Neu: `examples/familie_uebersicht.yaml` mit Sensoren über alle Kinder (ungelesene Mitteilungen,
-  Prüfungen der nächsten 7 Tage, nächste Prüfung, unentschuldigte Absenzen).
+### Several children
+- One entry per parent login. This matches how the register handles parent accounts (one login per child).
+  Another child is added with "Add entry".
+- Removed: switching child via `/api/main/setChild`, child discovery via `/api/main/getConfig` (both never confirmed),
+  the options "Switch to this child before every poll" and "Fire message events for this account",
+  and the shared lock per account. Every entry reports its own messages.
+- A login can no longer be set up twice.
+- New: `examples/familie_uebersicht.yaml` with sensors across all children (unread messages,
+  exams in the next 7 days, next exam, unexcused absences).
 
-### Einstellungen
-- Einstellungen liegen jetzt in den Optionen des Eintrags statt bei den Zugangsdaten. Nach dem Speichern
-  wird der Eintrag automatisch umbenannt und neu geladen.
-- Neue Option „An Tagen ohne Unterricht seltener abrufen“ (Standard an): Wochenende und Ferien werden am
-  Stundenplan erkannt, dann gilt das Nachtintervall.
+### Settings
+- Settings are now stored in the entry's options instead of with the credentials. After saving,
+  the entry is renamed and reloaded automatically.
+- New option "Poll less often on days without lessons" (default on): weekends and holidays are detected
+  from the timetable, then the night interval applies.
 
-### Weniger Abrufe, robuster
-- Fachdetails werden nur noch neu geholt, wenn sich die Fachübersicht ändert, eine neue Bewertung oder
-  Beobachtung gemeldet wird oder die Daten älter als 60 Minuten sind. Das spart pro Abruf meist alle
-  `subject_detail`-Anfragen.
-- Jede Anfrage hat ein Zeitlimit von 30 Sekunden. Bei Serverfehlern (5xx), Zeitüberschreitung oder
-  abgebrochener Verbindung wird einmal nach 3 Sekunden wiederholt.
+### Fewer requests, more robust
+- Subject details are only fetched again when the subject overview changes, a new grade or
+  observation is reported, or the data is older than 60 minutes. This usually saves all
+  `subject_detail` requests per poll.
+- Every request has a 30-second timeout. On server errors (5xx), timeouts or dropped connections
+  the request is retried once after 3 seconds.
 
-### Sensoren, Kalender, Ereignisse
-- Zahlen-Sensoren haben eine Zustandsklasse und damit Langzeitstatistik. Semester- und Jahresdurchschnitt
-  sind jetzt echte Zahlen (vorher Text wie `8,00`).
-- Neu: „Nächste Hausaufgabe am“ und „Nächste Prüfung am“ als Datum. Die bisherigen Text-Sensoren bleiben.
-- Neu: Durchschnitt pro Fach als eigener Sensor, standardmäßig deaktiviert.
-- Entitätsnamen kommen aus den Übersetzungen (Deutsch/Englisch).
-- Neue Kalender „Prüfungen“ (ohne Hausaufgaben) und „Abwesenheiten“.
-- Neu: Ereignis-Entitäten für Mitteilung, Bewertung, Beobachtung, Hausaufgabe, Abwesenheit,
-  Prüfungserinnerung und Stundenplanänderung. Die bisherigen Events bleiben unverändert.
+### Sensors, calendars, events
+- Numeric sensors have a state class and therefore long-term statistics. Semester and year averages
+  are now real numbers (previously text such as `8,00`).
+- New: "Next homework on" and "Next exam on" as dates. The existing text sensors stay.
+- New: average per subject as its own sensor, disabled by default.
+- Entity names come from the translations (German/English).
+- New calendars "Exams" (without homework) and "Absences".
+- New: event entities for message, grade, observation, homework, absence, exam reminder and
+  timetable change. The existing events are unchanged.
 
-### Dienste und Diagnose
-- `mark_message_read`: Auswahl des Kindes über `config_entry_id` (Liste im UI). `entry_id` geht weiterhin.
-- Neuer Dienst `digitales_register.refresh`.
-- Dienste werden einmal beim Start registriert und verschwinden nicht mehr beim Entladen eines Eintrags.
-- Diagnose schwärzt jetzt auch Namen von Kind, Lehrpersonen und Absendern, Bemerkungen, Begründungen und Betreffs.
+### Services and diagnostics
+- `mark_message_read`: the child is selected via `config_entry_id` (list in the UI). `entry_id` still works.
+- New service `digitales_register.refresh`.
+- Services are registered once at startup and no longer disappear when an entry is unloaded.
+- Diagnostics now also redact names of child, teachers and senders, remarks, reasons and subjects.
 
-### HACS und Code
-- Symbol im Ordner `brand/` (wird ab Home Assistant 2026.3 angezeigt).
-- GitHub Actions: hassfest, HACS-Validierung, Ruff und Tests bei jedem Push.
-- `coordinator.py` aufgeteilt in `parsers.py` (reine Auswertung), `event_tracker.py` (Ereignisse) und
-  `coordinator.py` (Abrufe). Neue Dateien `services.py` und `event.py`.
-- 40 automatische Tests mit anonymisierten API-Antworten.
+### HACS and code
+- Icon in the `brand/` folder (shown from Home Assistant 2026.3).
+- GitHub Actions: hassfest, HACS validation, Ruff and tests on every push.
+- `coordinator.py` split into `parsers.py` (pure parsing), `event_tracker.py` (events) and
+  `coordinator.py` (polling). New files `services.py` and `event.py`.
+- 40 automated tests with anonymised API responses.
 
-## 0.9.2 (20.11.2026)
-- Bestätigt per `getGrade`: Punkte stehen in `competences[].grade` (z. B. `"5.00"`), Auswertung passt.
-- Neu: Fehlt eine gemeldete Bewertung noch in den Fachdetails, wird sie direkt über
-  `/api/student/entry/getGrade` (`{"gradeId": …}`) geholt, damit die Punkte sofort im Event stehen.
+## 0.9.2 (2026-11-20)
+- Confirmed via `getGrade`: points are in `competences[].grade` (e.g. `"5.00"`), parsing is correct.
+- New: if a reported grade is not yet in the subject details, it is fetched directly via
+  `/api/student/entry/getGrade` (`{"gradeId": …}`) so the points are in the event right away.
 
-## 0.9.1 (20.11.2026)
-- Einrichtung: Wird keine Kinderliste gefunden, schlägt die manuelle Eingabe den Namen des
-  Kindes aus dem Elternprofil vor (`/api/profile/get`, Feld `name` = „Eltern-Account 1 …“).
-  Aus dem Profil werden nur `roleName`, `role`, `name` und `language` gelesen. 2FA-Geheimnis,
-  Steuernummer und E-Mail werden weder gespeichert noch geloggt.
+## 0.9.1 (2026-11-20)
+- Setup: if no list of children is found, the manual input suggests the child's name from the
+  parent profile (`/api/profile/get`, field `name` = "Eltern-Account 1 …").
+  Only `roleName`, `role`, `name` and `language` are read from the profile. The 2FA secret,
+  tax code and e-mail are neither stored nor logged.
 
-## 0.9.0 (20.11.2026) – angepasst an echte API-Antworten
-- **Punkte-Bewertungen:** Die Punkte aus der Ansicht im Register (z. B. 5 von 6) sind keine
-  Beobachtungen, sondern Bewertungen mit `grade: null` und Kompetenzen
-  (`grades[].competences[].grade = "5.00"`). Sie werden jetzt ausgewertet:
-  - Events `digitales_register_grade`: `value` = `5/6`, neue Felder `points`, `points_text`,
-    `max_points`, `competences[]` mit `name`, `points`, `points_text`, `note`.
-  - Sensor „Letzte Bewertung“: Zustand z. B. `Weitsprung: 5/6`, Attribute `titel`,
+## 0.9.0 (2026-11-20) – adapted to real API responses
+- **Point ratings:** the points shown in the register (e.g. 5 of 6) are not observations
+  but grades with `grade: null` and competences (`grades[].competences[].grade = "5.00"`).
+  They are now parsed:
+  - Events `digitales_register_grade`: `value` = `5/6`, new fields `points`, `points_text`,
+    `max_points`, `competences[]` with `name`, `points`, `points_text`, `note`.
+  - Sensor "Latest grade": state e.g. `Weitsprung: 5/6`, attributes `titel`,
     `punkte`, `punkte_text`, `kompetenzen`.
-  - Neuer Sensor „Letzter Eintrag“: neuester Eintrag aus Bewertungen und Beobachtungen, wie die
-    Fachansicht im Register.
-  - Skala 6 Punkte (aus dem Screenshot abgeleitet, Konstante `COMPETENCE_MAX_POINTS`).
-- **Abwesenheiten** nach echter Antwort von `/api/student/dashboard/absences`:
-  - „Abwesenheiten“ = `statistics.counter`, „Unentschuldigte Absenzen“ = `statistics.notJustified`,
-    „Verspätungen“ = `statistics.delayed`, neu „Abwesenheit Prozent“ = `statistics.percentage`.
-  - Attribute mit Tagesliste (Datum, Status, Stunden, Minuten, Bemerkung) und vorgemerkten Abwesenheiten.
-  - Neues Event `digitales_register_absence` bei neu eingetragenen Abwesenheiten.
-  - `justified: 2` = entschuldigt (bestätigt). 1/3 noch unbestätigt.
-- `mark_message_read` prüft die Antwort (`success`) des Registers.
-- Kalender: Struktur bestätigt, keine Änderung nötig.
-- Beispiele ergänzt (Bewertung mit Punkten, Abwesenheit), Dashboard-Ergänzung mit neuen Sensoren.
+  - New sensor "Latest entry": newest entry across grades and observations, like the
+    subject view in the register.
+  - Scale of 6 points (derived from a screenshot, constant `COMPETENCE_MAX_POINTS`).
+- **Absences** based on the real response of `/api/student/dashboard/absences`:
+  - "Absences" = `statistics.counter`, "Unexcused absences" = `statistics.notJustified`,
+    "Late arrivals" = `statistics.delayed`, new "Absence percentage" = `statistics.percentage`.
+  - Attributes with a list of days (date, status, lessons, minutes, remark) and planned absences.
+  - New event `digitales_register_absence` for newly recorded absences.
+  - `justified: 2` = excused (confirmed). 1/3 not yet confirmed.
+- `mark_message_read` checks the register's response (`success`).
+- Calendar: structure confirmed, no change needed.
+- Examples added (grade with points, absence), dashboard addition with new sensors.
 
-## 0.8.0 (19.11.2026)
-- **Neu anmelden:** Schlägt der Login fehl (z. B. neues Passwort), startet Home Assistant den
-  Dialog „Neu anmelden“. Das Passwort wird für alle Kinder desselben Kontos aktualisiert.
-- **Reparaturhinweis:** Nach 6 fehlgeschlagenen Abrufen in Folge erscheint unter
-  Einstellungen → Reparaturen ein Hinweis. Er verschwindet von selbst, sobald es wieder klappt.
-- **Diagnose-Download** mit Rohdaten der API, Benutzername und Passwort geschwärzt.
-- **Abrufintervall einstellbar:** tagsüber (Standard 10 min) und nachts (Standard 60 min, 22–6 Uhr).
-- **Event `digitales_register_schedule_change`:** Vertretung, Ausfall, zusätzliche Stunde,
-  Fach- oder Raumwechsel im Stundenplan der nächsten 5 Tage. Felder: `change`, `date`, `hour`,
+## 0.8.0 (2026-11-19)
+- **Re-authentication:** if login fails (e.g. new password), Home Assistant starts the
+  "Re-authenticate" dialog. The password is updated for all children of the same account.
+- **Repair notice:** after 6 failed polls in a row a notice appears under
+  Settings → Repairs. It disappears by itself once polling works again.
+- **Diagnostics download** with raw API data, username and password redacted.
+- **Configurable polling interval:** daytime (default 10 min) and night (default 60 min, 22–6 h).
+- **Event `digitales_register_schedule_change`:** substitution, cancellation, extra lesson,
+  subject or room change in the timetable of the next 5 days. Fields: `change`, `date`, `hour`,
   `start`, `end`, `subject`, `subject_before`, `teachers`, `teachers_before`, `before`, `after`.
-  Nach einem Neustart dient der erste Abruf als Vergleichsbasis.
-- **Event `digitales_register_exam_reminder`:** einmal pro Prüfung, N Tage vorher (Option,
-  Standard 2, `-1` = aus). Felder: `subject`, `title`, `description`, `date`, `days_until`, …
-- Optionen erweitert (Abrufintervalle, Nachtzeit, Prüfungserinnerung).
-- **HACS-fähig:** `hacs.json`, `README.md`, Manifest nach HA-Vorgaben sortiert.
-  (Platzhalter für den GitHub-Nutzer, seit 0.10.1 durch `cgarno` ersetzt.)
-- Beispiele: `examples/automations_digitales_register.yaml` (6 Automationen) und
+  After a restart the first poll serves as the baseline.
+- **Event `digitales_register_exam_reminder`:** once per exam, N days before (option,
+  default 2, `-1` = off). Fields: `subject`, `title`, `description`, `date`, `days_until`, …
+- Options extended (polling intervals, night time, exam reminder).
+- **HACS ready:** `hacs.json`, `README.md`, manifest sorted according to HA rules.
+  (Placeholder for the GitHub user, replaced by `cgarno` in 1.0.0.)
+- Examples: `examples/automations_digitales_register.yaml` (6 automations) and
   `examples/dashboard_schule_ergaenzung.yaml`.
 
-## 0.7.1 (19.11.2026)
-- Fachdetails (`subject_detail`) werden parallel abgerufen, höchstens 4 gleichzeitig.
-  Bei mehreren Kindern passiert das innerhalb des Kontosperre, also immer für das gerade
-  aktive Kind.
-- `api.py`: Login ist gegen parallele Anfragen abgesichert (kein mehrfaches Neu-Anmelden,
-  wenn die Sitzung abläuft). Neue Methoden `async_get_config` und `async_set_child`.
-- HTTP-Sitzung pro Eintrag ohne gemeinsamen Cookie-Speicher, weil `api.py` das
-  Session-Cookie selbst verwaltet. So mischen sich Logins mehrerer Kinder/Konten nicht.
-- Geprüft: `markAsRead` sendet `{"messageId": <Zahl>}`. Seit 0.6.0 kommt die ID als Zahl an.
+## 0.7.1 (2026-11-19)
+- Subject details (`subject_detail`) are fetched in parallel, at most 4 at a time.
+  With several children this happens inside the account lock, i.e. always for the
+  currently active child.
+- `api.py`: login is protected against parallel requests (no repeated re-login when
+  the session expires). New methods `async_get_config` and `async_set_child`.
+- One HTTP session per entry without a shared cookie jar, because `api.py` manages the
+  session cookie itself. This keeps logins of several children/accounts apart.
+- Checked: `markAsRead` sends `{"messageId": <number>}`. Since 0.6.0 the ID arrives as a number.
 
-## 0.7.0 (19.11.2026)
+## 0.7.0 (2026-11-19)
 
-### Schüler-ID automatisch und mehrere Kinder
-- Einrichtung fragt nur noch URL, Benutzername und Passwort. Danach werden die Kinder des
-  Kontos über `/api/main/getConfig` gesucht und zur Auswahl angezeigt (Mehrfachauswahl).
-- Jedes ausgewählte Kind wird ein eigener Integrationseintrag mit eigenem Gerät und eigenen
-  Sensoren. Ein weiteres Kind lässt sich auch später über „Integration hinzufügen“ ergänzen.
-- Wird kein Kind gefunden, kommt wie bisher die manuelle Eingabe (Name + optionale Schüler-ID).
-- Sind mehrere Kinder desselben Kontos eingerichtet, wird vor jedem Abruf per
-  `/api/main/setChild` auf das richtige Kind gewechselt. Abrufe desselben Kontos laufen
-  nacheinander, damit sich die Kinder nicht in die Quere kommen.
-- Jeder Eintrag hat jetzt eine eigene HTTP-Sitzung (eigenes Login-Cookie).
-- Nachrichten gehören zum Elternkonto: nur ein Eintrag pro Konto löst
-  `digitales_register_message` aus (Option „Nachrichten-Events“).
-- Benachrichtigungen zu Bewertungen/Beobachtungen werden bei mehreren Kindern nur von dem
-  Eintrag gemeldet, zu dessen Kind sie gehören.
-- Neuer Optionsdialog („Konfigurieren“): Name, Schüler-ID, Nachrichten-Events, Kindwechsel.
-- Bestehende Einträge werden automatisch migriert (Version 3), nichts muss neu eingerichtet werden.
+### Automatic student ID and several children
+- Setup only asks for URL, username and password. The account's children are then
+  looked up via `/api/main/getConfig` and offered for selection (multiple choice).
+- Every selected child becomes its own integration entry with its own device and its own
+  sensors. Another child can also be added later via "Add integration".
+- If no child is found, the manual input follows as before (name + optional student ID).
+- If several children of the same account are set up, the integration switches to the right
+  child via `/api/main/setChild` before every poll. Polls of the same account run one after
+  another so the children don't get in each other's way.
+- Every entry now has its own HTTP session (own login cookie).
+- Messages belong to the parent account: only one entry per account fires
+  `digitales_register_message` (option "Message events").
+- Notifications about grades/observations are reported, with several children, only by the
+  entry whose child they belong to.
+- New options dialog ("Configure"): name, student ID, message events, child switching.
+- Existing entries are migrated automatically (version 3), nothing has to be set up again.
 
-**Hinweis:** Die Endpunkte `getConfig`/`setChild` sind noch nicht per DevTools bestätigt.
-Die Antwort von `getConfig` wird im Debug-Log ausgegeben (`custom_components.digitales_register: debug`).
+**Note:** the endpoints `getConfig`/`setChild` are not yet confirmed via DevTools.
+The `getConfig` response is written to the debug log (`custom_components.digitales_register: debug`).
 
-## 0.6.0 (19.11.2026)
+## 0.6.0 (2026-11-19)
 
-### Beobachtungen und Bewertungen mit Zahlen
-- Beobachtungs-Events, die aus einer Benachrichtigung entstehen, rufen jetzt zusätzlich
-  `getObservation` ab und führen die Daten mit `subject_detail` zusammen. Bisher kamen
-  nur Titel und `subTitle` der Benachrichtigung an, die Zahl ging verloren.
-- Neue Event-Felder bei `digitales_register_observation`: `rating` (z. B. `8`, `7/10`, `+`),
-  `rating_numeric` (Zahl oder `null`), `rating_field` (aus welchem API-Feld die Bewertung
-  kam), `competences` (Liste mit `name`/`rating`/`note`) und `raw` mit allen drei Quellen
+### Observations and grades with numbers
+- Observation events created from a notification now also call `getObservation` and merge
+  the data with `subject_detail`. Previously only the notification's title and `subTitle`
+  arrived and the number was lost.
+- New event fields for `digitales_register_observation`: `rating` (e.g. `8`, `7/10`, `+`),
+  `rating_numeric` (number or `null`), `rating_field` (which API field the rating came from),
+  `competences` (list with `name`/`rating`/`note`) and `raw` with all three sources
   (`notification`, `subject_detail`, `observation`).
-- Bewertungs-Events aus Benachrichtigungen übernehmen die echte Note aus `subject_detail`,
-  wenn das Dashboard `grade: null` meldet. Neue Felder `rating_numeric`, `competences`.
-- Sensor „Letzte Beobachtung“: Zustand ist jetzt z. B. `Mitarbeit: 8`, wenn eine Bewertung
-  vorhanden ist. Neue Attribute `bewertung`, `bewertung_numerisch`, `bewertung_feld`,
-  `kompetenzen`, `rohdaten`.
-- Sensor „Letzte Bewertung“: neue Attribute `note`, `note_numerisch`, `art`, `gewicht`, `kompetenzen`.
-- Behoben: Eine Beobachtung/Bewertung, die per Benachrichtigung gemeldet wurde, wurde beim
-  nächsten Abruf über `subject_detail` ein zweites Mal als Event gefeuert.
+- Grade events from notifications take the real grade from `subject_detail` when the
+  dashboard reports `grade: null`. New fields `rating_numeric`, `competences`.
+- Sensor "Latest observation": state is now e.g. `Mitarbeit: 8` when a rating exists.
+  New attributes `bewertung`, `bewertung_numerisch`, `bewertung_feld`, `kompetenzen`, `rohdaten`.
+- Sensor "Latest grade": new attributes `note`, `note_numerisch`, `art`, `gewicht`, `kompetenzen`.
+- Fixed: an observation/grade reported via notification was fired as an event a second time
+  on the next poll via `subject_detail`.
 
-### Doppelte Nachrichten
-- `digitales_register_message` wird pro Nachrichten-ID nur noch **einmal** gefeuert
-  (gespeichert im HA-Store, übersteht Neustarts). Vorher kam das Event bei jedem Abruf
-  erneut, solange die Nachricht ungelesen war.
-- Beim ersten Start von 0.6.0 werden aktuell ungelesene Nachrichten als bereits gesendet
-  übernommen (sie wurden von 0.5.x schon weitergeleitet).
-- `mark_message_read`: `message_id` wird in eine Zahl umgewandelt (Templates liefern `"123"`),
-  Fehler werden als klare Meldung ausgegeben, die Nachricht wird lokal als gelesen gemerkt.
-  Der sofortige Neuabruf nach dem Markieren entfällt, er hat bei verzögerter Verarbeitung
-  im Register das Event ein zweites Mal ausgelöst.
+### Duplicate messages
+- `digitales_register_message` is now fired only **once** per message ID
+  (stored in the HA store, survives restarts). Previously the event came again on every poll
+  as long as the message was unread.
+- On the first start of 0.6.0, currently unread messages are taken over as already sent
+  (0.5.x had forwarded them already).
+- `mark_message_read`: `message_id` is converted to a number (templates deliver `"123"`),
+  errors are reported as a clear message, and the message is remembered locally as read.
+  The immediate re-poll after marking was removed; with delayed processing in the register
+  it fired the event a second time.
 
 ### Automation
-- Siehe `automation_nachricht_digitales_register.yaml`: nur noch der Event-Trigger,
+- See the first automation in `examples/automations_digitales_register.yaml`: only the event trigger,
   `mode: queued`.
