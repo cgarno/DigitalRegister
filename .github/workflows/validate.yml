@@ -22,9 +22,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Topics are only required for the HACS default list. Remove this line once
-          # the repository has topics.
-          ignore: "topics"
 
   tests:
     runs-on: ubuntu-latest
