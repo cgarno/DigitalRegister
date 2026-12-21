@@ -27,7 +27,7 @@
 #   sensor.digitales_register_anna_unentschuldigte_absenzen
 #   sensor.digitales_register_anna_verspatungen
 #   sensor.digitales_register_anna_abwesenheit_prozent
-#   calendar.digitales_register_anna_schule
+#   calendar.digitales_register_anna_stundenplan_5_tage
 #   calendar.digitales_register_anna_aufgaben_prufungen
 - title: Schule
   type: sections
@@ -93,7 +93,7 @@
           title: Kalender
           initial_view: listWeek
           entities:
-            - calendar.digitales_register_anna_schule
+            - calendar.digitales_register_anna_stundenplan_5_tage
             - calendar.digitales_register_anna_aufgaben_prufungen
           grid_options:
             columns: 24

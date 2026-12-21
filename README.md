@@ -7,6 +7,10 @@ and fires events for new entries, so you can build automations and notifications
 
 > Not affiliated with the provider of the Digitales Register. The web API used here is not officially documented.
 
+![Example dashboard with made-up demo data](docs/images/dashboard.png)
+
+*The example dashboard from [`examples/dashboard_schule.yaml`](examples/dashboard_schule.yaml) (German Home Assistant, dark theme). All data in the screenshot is made up.*
+
 ## Repository contents
 
 | Path | Contents |
