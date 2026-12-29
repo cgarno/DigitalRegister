@@ -129,6 +129,27 @@ async def test_diagnostics_redacts_names(hass, setup):
     assert diag["entry"]["options"]["child_name"] == "**REDACTED**"
 
 
+async def test_diagnostics_redacts_raw_api_fields(hass, setup):
+    api = setup.runtime_data.api
+    api.dashboard[0]["items"][0]["subtitle"] = "SECRET-SUBTITLE"
+    api.subjects["subjects"][0]["student"] = {"id": "98765", "firstName": "X", "lastName": "Y"}
+    api.details[2]["grades"][0].update(
+        {"studentId": 98765, "teacherId": 4567, "created": "Von SECRET-TEACHER am 01.12.2026 eingetragen",
+         "description": "SECRET-DESC"}
+    )
+    api.notifications = [
+        {"id": 77, "fromUserId": 11111, "toUserId": 22222, "userId": 33333, "type": "observation",
+         "objectId": 5, "title": "Neue Beobachtung · MUS · SECRET-TITLE", "subTitle": "SECRET-SUBTITLE2"}
+    ]
+    api.absences["absences"][0].update({"reason_signature": "SECRET-SIG", "selfdecl_input": "SECRET-SELF"})
+    await hass.services.async_call(DOMAIN, "refresh", {}, blocking=True)
+    await hass.async_block_till_done()
+
+    text = str(await async_get_config_entry_diagnostics(hass, setup))
+    for secret in ("SECRET", "98765", "4567", "11111", "22222", "33333", "meineschule"):
+        assert secret not in text, secret
+
+
 async def test_unload(hass, setup):
     assert await hass.config_entries.async_unload(setup.entry_id)
     await hass.async_block_till_done()

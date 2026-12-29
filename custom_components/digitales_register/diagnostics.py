@@ -8,14 +8,17 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_CHILD_NAME, CONF_STUDENT_ID
+from .const import CONF_BASE_URL, CONF_CHILD_NAME, CONF_STUDENT_ID
 
-# Credentials, names and free texts about the child are replaced by **REDACTED**.
-# What stays: structure, IDs, dates, subjects, counts and ratings — enough to
-# find unknown fields without exposing who it is about.
+# Credentials, the school address, person IDs, names and free texts about the
+# child are replaced by **REDACTED**. async_redact_data matches exact key names
+# (at any depth), so the raw API key names are listed as well. What stays:
+# structure, entry IDs, dates, subjects, counts and ratings — enough to find
+# unknown fields without exposing who it is about.
 TO_REDACT = {
-    # credentials / account
+    # credentials / account / school
     CONF_PASSWORD,
+    CONF_BASE_URL,
     CONF_USERNAME,
     "password",
     "username",
@@ -33,6 +36,13 @@ TO_REDACT = {
     CONF_CHILD_NAME,
     CONF_STUDENT_ID,
     "child_name",
+    "studentId",
+    "student",
+    "userId",
+    "fromUserId",
+    "toUserId",
+    "teacherId",
+    "created",
     "firstName",
     "lastName",
     "fullName",
@@ -44,6 +54,13 @@ TO_REDACT = {
     "reason_user",
     "originalName",
     # personal free text and files
+    "title",
+    "subTitle",
+    "subtitle",
+    "description",
+    "cancelledDescription",
+    "reason_signature",
+    "selfdecl_input",
     "note",
     "reason",
     "comment",
