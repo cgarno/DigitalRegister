@@ -1,5 +1,12 @@
 # Changelog – Digitales Register
 
+## 1.0.1 (2026-12-29)
+- **Diagnostics redact more:** the raw API data in the diagnostics download now also hides
+  person IDs (`studentId`, `student`, `userId`, `fromUserId`, `toUserId`, `teacherId`),
+  `created` ("Von … eingetragen"), free texts in `title`, `subTitle`, `subtitle`, `description`
+  and `cancelledDescription`, the absence fields `reason_signature` and `selfdecl_input`,
+  and the school address (`base_url`). Thanks to the HACS review.
+
 ## 1.0.0 (2026-12-16)
 - First release on GitHub (https://github.com/cgarno/DigitalRegister), installable through HACS
   as a custom repository.

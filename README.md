@@ -90,8 +90,9 @@ At night and on days without lessons the night interval applies (default 60 minu
 Every request has a 30-second timeout and is retried once on server errors.
 
 ## Troubleshooting
-- Diagnostics: Devices & services → Digitales Register → ⋮ → "Download diagnostics". Credentials, names of
-  the child, teachers and senders as well as remarks are redacted. Still, check the file before sharing it.
+- Diagnostics: Devices & services → Digitales Register → ⋮ → "Download diagnostics". Credentials, the school
+  address, person IDs, names of the child, teachers and senders, as well as remarks and other free texts
+  (titles, descriptions, absence reasons) are redacted. Still, check the file before sharing it.
 - After 6 failed polls in a row a notice appears under Settings → Repairs.
 - Debug log:
   ```yaml
